@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samsung Showroom Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.3);
+            --surface: rgba(15, 23, 42, 0.8);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.3) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(76, 29, 149, 0.3) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(15, 23, 42, 0.5) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+        }
+        
+        /* Glass Cards - Dark Mode */
+        .bg-white, .bg-white\/90, section.bg-white {
+            background: var(--surface) !important;
+            backdrop-filter: blur(24px) saturate(200%);
+            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            border: 1px solid var(--surface-border) !important;
+            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.5) !important;
+            color: var(--text-main) !important;
+        }
+
+        .border-slate-200, .border-slate-100, .border-slate-200\/60, .border-slate-200\/80 {
+            border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .bg-slate-50\/50, .bg-slate-50\/80, .bg-slate-100 {
+            background: rgba(255, 255, 255, 0.03) !important;
+        }
+
+        /* Header Enhancement */
+        .glass-header {
+            background: rgba(15, 23, 42, 0.8) !important;
+            backdrop-filter: blur(24px) saturate(200%);
+            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+        }
+        
+        .glass-header h1 {
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+        }
+        
+        .glass-header p {
+            color: var(--text-muted) !important;
+        }
+
+        /* Inputs & Selects */
+        input, select {
+            background: rgba(30, 41, 59, 0.5) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            box-shadow: none !important;
+        }
+        input:focus, select:focus {
+            background: rgba(30, 41, 59, 0.8) !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px var(--primary-glow) !important;
+        }
+        ::placeholder { color: #64748b !important; }
+
+        /* Buttons */
+        .samsung-blue, .bg-\[\#1428A0\] { 
+            background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; 
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4) !important;
+        }
+        
+        .active-tab {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4) !important;
+        }
+        
+        .inactive-tab {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: var(--text-muted) !important;
+        }
+
+        /* Filter Pills */
+        .cat-pill {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: var(--text-muted) !important;
+        }
+
+        /* Table Aesthetics */
+        table { border-spacing: 0 !important; }
+        thead th { color: var(--text-muted) !important; border-bottom: 1px solid rgba(255,255,255,0.1) !important; }
+        tbody tr {
+            background: rgba(30, 41, 59, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        }
+        tbody tr:hover {
+            background: rgba(30, 41, 59, 0.6) !important;
+            border-color: rgba(99, 102, 241, 0.3) !important;
+        }
+        td { color: var(--text-main) !important; border-color: rgba(255,255,255,0.05) !important; }
+
+        /* Text Colors */
+        .text-slate-900, .text-slate-800, .text-slate-700 { color: var(--text-main) !important; }
+        .text-slate-600, .text-slate-500, .text-slate-400 { color: var(--text-muted) !important; }
+        .text-samsung-blue { color: #818cf8 !important; }
+
+        /* Single Line Layout Fix */
+        #product-form {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            gap: 1rem !important;
+            align-items: flex-end !important;
+            padding-bottom: 0.5rem;
+        }
+        #product-form > div {
+            flex: 0 0 auto !important;
+            min-width: 150px !important;
+        }
+        #product-form > div:nth-child(2) { min-width: 250px !important; }
+        #product-form::-webkit-scrollbar { height: 4px; }
+
+        /* Mobile Cards Dark */
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block !important;
+            }
+            thead tr {
+                position: absolute !important;
+                top: -9999px !important;
+                left: -9999px !important;
+            }
+            tbody tr {
+                background: var(--surface) !important;
+                border: 1px solid var(--surface-border) !important;
+                margin-bottom: 1rem !important;
+                border-radius: 0.75rem !important;
+                overflow: hidden !important;
+            }
+            tbody td {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding: 0.75rem 1rem !important;
+                text-align: right !important;
+                border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+                white-space: normal !important;
+            }
+            tbody td:last-child {
+                border-bottom: none !important;
+            }
+            tbody td::before { 
+                content: attr(data-label) !important;
+                color: var(--text-muted) !important; 
+                text-align: left !important;
+                font-weight: 600 !important;
+                padding-right: 1rem !important;
+            }
+            tbody td[data-label="Model Name"] { color: white !important; }
+            #product-form { flex-direction: column !important; overflow: visible !important; }
+            #product-form > div { width: 100% !important; }
+            
+            .whitespace-nowrap { white-space: normal !important; }
+            td[data-label="Actions"], td.no-print { justify-content: flex-end !important; gap: 0.5rem !important; }
+        }
+
+        /* Modal & Toast Dark */
+
+        #toast-container > div {
+            background: #1e293b !important;
+            color: white !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+        }
+</style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="glass-header text-white py-4 shadow-xl sticky top-0 z-40 no-print">
+        <div class="container mx-auto px-4 md:px-6 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-sm border border-white/10 shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 7 5 3-5 3Z"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">Samsung Showroom</h1>
+                    <p class="text-blue-100/80 text-xs md:text-sm font-medium tracking-wide">Price & Inventory Manager</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="file" id="excel-import-input" accept=".xlsx,.xls,.csv" class="hidden">
+                <button onclick="document.getElementById('excel-import-input').click()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm font-semibold transition-all backdrop-blur-sm border border-white/10 shadow-sm active:scale-95" title="Import from Excel/CSV">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Import Excel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6 md:space-y-8 flex-1">
+        <!-- Add Product Toggle Button -->
+        <div class="no-print flex justify-end gap-2">
+            <button onclick="deleteAllProducts()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md active:scale-[0.98] transition-all" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                Delete All
+            </button>
+            <button id="toggle-form-btn" onclick="toggleAddForm()" class="samsung-blue text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md active:scale-[0.98] transition-all" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+                <svg id="toggle-form-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Add Item
+            </button>
+        </div>
+
+        <!-- Add Product Section (hidden by default) -->
+        <section id="add-product-section" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden no-print transition-all">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                <h2 class="font-bold flex items-center gap-2 text-slate-800">
+                    <span class="bg-blue-100 text-samsung-blue p-1.5 rounded-md shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </span>
+                    Add New Product
+                </h2>
+                <button onclick="toggleAddForm()" class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-lg hover:bg-slate-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 md:p-6">
+                <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 items-end">
+                    <div class="space-y-2 lg:col-span-2">
+                        <label class="text-sm font-medium text-slate-700" style="font-family: 'Plus Jakarta Sans', sans-serif;">Category</label>
+                        <select id="category" required class="w-full rounded-xl border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1428A0]/20 focus:border-[#1428A0] border transition-all cursor-pointer hover:bg-white text-slate-700" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400;">
+                            <option value="" disabled selected>Select Category</option>
+                            <option value="AC">AC</option>
+                            <option value="Washing Machine">Washing Machine</option>
+                            <option value="Refrigerator">Refrigerator</option>
+                            <option value="TV">TV</option>
+                            <option value="Microwave Oven">Microwave Oven</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2 lg:col-span-3">
+                        <label class="text-sm font-medium text-slate-700" style="font-family: 'Plus Jakarta Sans', sans-serif;">Model Name</label>
+                        <input id="model-name" type="text" required placeholder="e.g. QA55LS03BAKXXL" class="w-full rounded-xl border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1428A0]/20 focus:border-[#1428A0] border transition-all hover:bg-white placeholder:text-slate-400 placeholder:font-normal" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400;">
+                    </div>
+                    <div class="space-y-2 lg:col-span-2">
+                        <label class="text-sm font-medium text-slate-700" style="font-family: 'Plus Jakarta Sans', sans-serif;">Base Price (₹)</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">₹</span>
+                            <input id="base-price" type="number" required min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl border-slate-200 bg-slate-50/50 pl-8 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1428A0]/20 focus:border-[#1428A0] border transition-all hover:bg-white placeholder:text-slate-400 placeholder:font-normal" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400;">
+                        </div>
+                    </div>
+                    <div class="space-y-2 lg:col-span-2">
+                        <label class="text-sm font-medium text-slate-700" style="font-family: 'Plus Jakarta Sans', sans-serif;">MRP (₹)</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">₹</span>
+                            <input id="mrp-price" type="number" required min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl border-slate-200 bg-slate-50/50 pl-8 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1428A0]/20 focus:border-[#1428A0] border transition-all hover:bg-white placeholder:text-slate-400 placeholder:font-normal" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400;">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-1 mt-4 sm:mt-0">
+                        <button type="submit" class="w-full samsung-blue text-white py-2.5 px-6 rounded-xl hover:bg-[#0f1f80] active:scale-[0.98] transition-all shadow-sm flex justify-center items-center gap-2 border border-[#0f1f80]" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500;">
+                            Add Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Controls & Filters -->
+        <div class="flex flex-col gap-3 no-print">
+            <!-- Row 1: Mode toggle + Search -->
+            <div class="flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div class="flex bg-slate-200/60 p-1.5 rounded-xl border border-slate-200/50 w-full sm:w-auto shadow-inner">
+                    <button id="store-price-btn" class="inactive-tab flex-1 sm:flex-none px-6 md:px-8 py-2 rounded-lg font-medium transition-all text-sm flex items-center justify-center gap-2" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                        Store Price
+                    </button>
+                    <button id="customer-price-btn" class="active-tab flex-1 sm:flex-none px-6 md:px-8 py-2 rounded-lg font-medium transition-all text-sm flex items-center justify-center gap-2" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Customer Price
+                    </button>
+                </div>
+                <div class="relative w-full sm:w-[300px]">
+                    <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                    <input id="search-input" type="text" placeholder="Search models..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1428A0]/20 focus:border-[#1428A0] transition-all placeholder:text-slate-400 placeholder:font-normal shadow-sm">
+                </div>
+            </div>
+            <!-- Row 2: Category pill buttons -->
+            <div class="flex flex-wrap gap-2 items-center">
+                <span class="text-xs font-semibold text-slate-400 mr-0.5" style="font-family: 'Plus Jakarta Sans', sans-serif;">Filter:</span>
+                <button onclick="setCategory('All')" id="cat-All" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border transition-all" style="background:#1428A0;color:white;border-color:#1428A0;">All</button>
+                <button onclick="setCategory('AC')" id="cat-AC" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-[#1428A0] hover:text-[#1428A0] transition-all">AC</button>
+                <button onclick="setCategory('Washing Machine')" id="cat-Washing Machine" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-[#1428A0] hover:text-[#1428A0] transition-all">Washing Machine</button>
+                <button onclick="setCategory('Refrigerator')" id="cat-Refrigerator" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-[#1428A0] hover:text-[#1428A0] transition-all">Refrigerator</button>
+                <button onclick="setCategory('TV')" id="cat-TV" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-[#1428A0] hover:text-[#1428A0] transition-all">TV</button>
+                <button onclick="setCategory('Microwave Oven')" id="cat-Microwave Oven" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-[#1428A0] hover:text-[#1428A0] transition-all">Microwave Oven</button>
+            </div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden relative">
+            <div class="overflow-x-auto min-h-[350px]">
+                <table class="w-full text-sm text-left whitespace-nowrap" style="border-collapse: collapse;">
+                    <thead class="bg-slate-50/80 border-b border-slate-200/80 font-semibold text-slate-700 text-sm">
+                        <tr id="table-header">
+                            <!-- Headers will be dynamically updated -->
+                        </tr>
+                    </thead>
+                    <tbody id="product-list" class="divide-y divide-slate-100/80 text-slate-900">
+                        <!-- Products will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden absolute inset-0 flex items-center justify-center bg-white/90 backdrop-blur-[2px] z-10">
+                <div class="flex flex-col items-center justify-center text-center p-8 max-w-sm">
+                    <div class="bg-slate-100 p-5 rounded-full mb-4 shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+                    </div>
+                    <p class="text-xl font-bold text-slate-800 mb-2 tracking-tight">No products found</p>
+                    <p class="text-sm text-slate-500 leading-relaxed font-medium">Your inventory is empty or no items match your search. Add a new product to get started.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Discount Modal Overlay -->
+    <!-- Discount Modal -->
+    <div id="discount-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-0 no-print">
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" id="modal-backdrop"></div>
+        <div class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 max-w-sm w-full relative z-10 transform transition-all modal-enter">
+            <div class="flex justify-between items-start mb-5">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 tracking-tight">Apply Discount</h3>
+                    <p class="text-sm text-indigo-600 font-semibold mt-1" id="discount-modal-product"></p>
+                </div>
+                <button onclick="closeDiscountModal()" class="text-slate-400 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 p-2 rounded-xl transition-colors active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="text-sm font-semibold text-slate-700 block mb-2">Discount Percentage (%)</label>
+                    <div class="relative">
+                        <input id="discount-input" type="number" min="0" max="100" step="0.1" placeholder="e.g. 10"
+                            class="w-full px-4 py-3.5 border border-slate-200 bg-slate-50/50 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all pr-10 shadow-sm">
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button onclick="document.getElementById('discount-input').value='2'" class="text-xs font-bold bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 px-3 py-1.5 rounded-full transition-colors">2%</button>
+                        <button onclick="document.getElementById('discount-input').value='3'" class="text-xs font-bold bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 px-3 py-1.5 rounded-full transition-colors">3%</button>
+                        <button onclick="document.getElementById('discount-input').value='5'" class="text-xs font-bold bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 px-3 py-1.5 rounded-full transition-colors">5%</button>
+                        <button onclick="document.getElementById('discount-input').value='0'" class="text-xs font-bold bg-red-100 hover:bg-red-200 text-red-600 px-3 py-1.5 rounded-full transition-colors">Clear</button>
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button onclick="closeDiscountModal()" class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all">Cancel</button>
+                    <button onclick="applyDiscount()" class="flex-1 samsung-blue text-white px-4 py-3 rounded-xl font-bold active:scale-[0.98] transition-all shadow-md flex justify-center items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 flex flex-col gap-3 no-print pointer-events-none"></div>
+
+    <script>
+        // State Management — always start fresh with catalogue data
+        let products = [];
+        let currentMode = 'customer'; // 'store' or 'customer'
+
+        // DOM Elements
+        const form = document.getElementById('product-form');
+        const productList = document.getElementById('product-list');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        let activeCategory = 'All';
+
+        window.setCategory = function(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.style.background = '';
+                btn.style.color = '';
+                btn.style.borderColor = '';
+            });
+            const active = document.getElementById('cat-' + cat);
+            if (active) {
+                active.style.background = '#1428A0';
+                active.style.color = 'white';
+                active.style.borderColor = '#1428A0';
+            }
+            render();
+        };
+        const storePriceBtn = document.getElementById('store-price-btn');
+        const customerPriceBtn = document.getElementById('customer-price-btn');
+        const tableHeader = document.getElementById('table-header');
+        const toastContainer = document.getElementById('toast-container');
+        
+        // Track if we're editing a product
+        let currentEditId = null;
+
+
+
+
+        // Initial Data — always load catalogue
+        // Load from localStorage if available, otherwise start empty
+        const saved = localStorage.getItem('samsung-products');
+        if (saved) {
+            try { products = JSON.parse(saved); } catch(e) { products = []; }
+        }
+
+                function formatCurrency(num) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(num);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            const isSuccess = type === 'success';
+            
+            toast.className = `transform transition-all duration-400 translate-y-10 opacity-0 bg-white border ${isSuccess ? 'border-emerald-200' : 'border-red-200'} rounded-2xl shadow-xl p-4 flex items-center gap-3.5 pointer-events-auto min-w-[300px] max-w-sm`;
+            
+            const icon = isSuccess 
+                ? '<div class="bg-emerald-100 text-emerald-600 rounded-full p-1.5 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>'
+                : '<div class="bg-red-100 text-red-600 rounded-full p-1.5 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg></div>';
+                
+            toast.innerHTML = `
+                ${icon}
+                <p class="text-sm font-bold text-slate-800 tracking-tight">${message}</p>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Animate in
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-10', 'opacity-0');
+                });
+            });
+            
+            // Remove after 3s
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-10');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function updateTableHeaders() {
+            if (currentMode === 'store') {
+                tableHeader.innerHTML = `
+                    <th class="px-6 py-4 rounded-tl-xl font-semibold text-slate-700 text-sm text-left">Category</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-left">Model Name</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-center">Base Price</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-center"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] mr-1 border border-blue-200">+8%</span> Dealer Price</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-center"><span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded text-[10px] mr-1 border border-orange-200">+10%</span> Dealer Price</th>
+                    <th class="px-6 py-4 w-32 no-print rounded-tr-xl text-center">Actions</th>
+                `;
+            } else {
+                tableHeader.innerHTML = `
+                    <th class="px-6 py-4 rounded-tl-xl font-semibold text-slate-700 text-sm text-left">Category</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-left">Model Name</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-center">MRP Price</th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-center">Discount<br><span class="text-red-600 text-[10px]">(Red: Built-in %)</span></th>
+                    <th class="px-6 py-4 font-semibold text-slate-700 text-sm text-center text-samsung-blue rounded-tr-xl">Final Offer Price</th>
+                `;
+            }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            if (mode === 'store') {
+                storePriceBtn.className = 'active-tab flex-1 lg:flex-none px-6 md:px-8 py-2.5 rounded-lg font-medium transition-all text-sm flex items-center justify-center gap-2';
+                storePriceBtn.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+                customerPriceBtn.className = 'inactive-tab flex-1 lg:flex-none px-6 md:px-8 py-2.5 rounded-lg font-medium transition-all text-sm flex items-center justify-center gap-2';
+                customerPriceBtn.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+            } else {
+                customerPriceBtn.className = 'active-tab flex-1 lg:flex-none px-6 md:px-8 py-2.5 rounded-lg font-medium transition-all text-sm flex items-center justify-center gap-2';
+                customerPriceBtn.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+                storePriceBtn.className = 'inactive-tab flex-1 lg:flex-none px-6 md:px-8 py-2.5 rounded-lg font-medium transition-all text-sm flex items-center justify-center gap-2';
+                storePriceBtn.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+            }
+            
+            updateTableHeaders();
+            render();
+        }
+
+        function save() {
+            localStorage.setItem('samsung-products', JSON.stringify(products));
+            render();
+        }
+
+        function render() {
+            const query = searchInput.value.toLowerCase();
+            const filter = activeCategory;
+
+            // Sort products by newest first
+            const sortedProducts = [...products].sort((a, b) => b.addedAt - a.addedAt);
+
+            const filtered = sortedProducts.filter(p => {
+                const matchesSearch = p.modelName.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+                const matchesFilter = filter === 'All' || p.category === filter;
+                return matchesSearch && matchesFilter;
+            });
+
+            productList.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+
+                filtered.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/80 transition-colors group';
+
+                    // Display category as plain text (not a badge)
+                    const categoryText = `<span class="font-semibold text-slate-900 text-sm" style="font-family: 'Plus Jakarta Sans', sans-serif;">${p.category}</span>`;
+
+                    if (currentMode === 'store') {
+                        const p8 = p.basePrice * 1.08;
+                        const p10 = p.basePrice * 1.10;
+
+                        tr.innerHTML = `
+                            <td class="px-6 py-4 font-semibold text-slate-900 text-sm" data-label="Category" style="font-family: 'Plus Jakarta Sans', sans-serif;">${categoryText}</td>
+                            <td class="px-6 py-4 font-semibold text-slate-900 text-sm" data-label="Model Name" style="font-family: 'Plus Jakarta Sans', sans-serif;">${p.modelName}</td>
+                            <td class="px-6 py-4 text-center tabular-nums base-price-text text-slate-700" data-label="Base Price">${formatCurrency(p.basePrice)}</td>
+                            <td class="px-6 py-4 text-center tabular-nums price-value final-price-text text-blue-700 font-semibold" data-label="+8% Dealer Price">${formatCurrency(p8)}</td>
+                            <td class="px-6 py-4 text-center tabular-nums price-value final-price-text text-orange-600 font-semibold" data-label="+10% Dealer Price">${formatCurrency(p10)}</td>
+                            <td class="px-6 py-4 text-center no-print flex items-center justify-center gap-2" data-label="Actions">
+                                <button onclick="editProduct('${p.id}')" title="Edit Product" class="text-slate-400 hover:text-blue-600 hover:bg-blue-50 p-1.5 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-blue-200 active:scale-95">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </button>
+                                <button onclick="deleteProduct('${p.id}')" title="Delete Product" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-red-200 active:scale-95">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                                </button>
+                            </td>
+                        `;
+                    } else {
+                        // Customer mode
+                        const mrp = (p.mrp !== undefined && p.mrp !== null) ? p.mrp : (p.basePrice * 1.10);
+                        const extraDiscount = p.discount || 0;
+                        
+                        // Base = 10% dealer price
+                        const p10 = p.basePrice * 1.10;
+                        const floor = p.basePrice * 1.065;
+                        
+                        // Built-in discount (MRP vs 10% price)
+                        const builtInDiscountAmount = mrp - p10;
+                        const builtInDiscountPercent = ((builtInDiscountAmount / mrp) * 100).toFixed(1);
+                        
+                        // Final price = 10% dealer price minus extra discount %, floored at base+6.5%
+                        const finalPriceRaw = p10 * (1 - extraDiscount / 100);
+                        const finalPrice = Math.max(finalPriceRaw, floor);
+                        
+                        // Built-in discount display (RED)
+                        const builtInDisplay = builtInDiscountAmount > 0
+                            ? `<span class="text-red-600 font-semibold text-sm">${builtInDiscountPercent}%</span><br><span class="text-red-600 text-xs">${formatCurrency(builtInDiscountAmount)}</span>`
+                            : `<span class="text-slate-400 text-xs">—</span>`;
+
+                        tr.innerHTML = `
+                            <td class="px-6 py-4 font-semibold text-slate-900 text-sm" data-label="Category" style="font-family: 'Plus Jakarta Sans', sans-serif;">${categoryText}</td>
+                            <td class="px-6 py-4 font-semibold text-slate-900 text-sm" data-label="Model Name" style="font-family: 'Plus Jakarta Sans', sans-serif;">${p.modelName}</td>
+                            <td class="px-6 py-4 text-center tabular-nums price-value final-price-text text-slate-900 font-semibold" data-label="MRP Price">${formatCurrency(mrp)}</td>
+                            <td class="px-6 py-4 text-center" data-label="Discount" style="font-family: 'Plus Jakarta Sans', sans-serif;">${builtInDisplay}</td>
+                            <td class="px-6 py-4 text-center tabular-nums price-value final-price-text text-samsung-blue font-semibold" data-label="Final Offer Price">${formatCurrency(finalPrice)}</td>
+                            <td class="px-6 py-4 text-center no-print discount-cell" data-label=" ">
+                                <button onclick="openDiscountModal('${p.id}')" class="discount-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 active:scale-95 mx-auto" style="opacity:0;" title="Set Discount">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                                    ${extraDiscount > 0 ? extraDiscount + '%' : 'Discount'}
+                                </button>
+                            </td>
+                        `;
+                    }
+
+                    productList.appendChild(tr);
+                });
+            }
+        }
+
+        window.editProduct = function(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                // Show the add/edit form panel
+                document.getElementById('add-product-section').classList.remove('hidden');
+
+                // Populate form with product data
+                document.getElementById('category').value = product.category;
+                document.getElementById('model-name').value = product.modelName;
+                document.getElementById('base-price').value = product.basePrice;
+                document.getElementById('mrp-price').value = product.mrp || product.basePrice;
+                
+                // Store the ID being edited
+                currentEditId = id;
+                
+                // Change button text
+                const submitBtn = document.querySelector('button[type="submit"]');
+                submitBtn.textContent = 'Update Item';
+                submitBtn.className = 'w-full samsung-blue text-white py-2.5 px-6 rounded-xl hover:bg-[#0f1f80] active:scale-[0.98] transition-all shadow-sm flex justify-center items-center gap-2 border border-[#0f1f80]';
+                submitBtn.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+                submitBtn.style.fontWeight = "500";
+                
+                // Scroll to form
+                document.getElementById('product-form').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('model-name').focus();
+            }
+        };
+
+        window.deleteAllProducts = function() {
+            if (confirm('Delete ALL products? This will also clear saved data and cannot be undone.')) {
+                products = [];
+                localStorage.removeItem('samsung-products');
+                render();
+                showToast('All products deleted');
+            }
+        };
+
+        window.deleteProduct = function(id) {
+            if (confirm('Remove this product from inventory?')) {
+                products = products.filter(p => p.id !== id);
+                currentEditId = null;
+                save();
+                showToast('Product removed');
+            }
+        };
+
+        // Discount modal logic (customer mode)
+        let currentDiscountId = null;
+
+        window.openDiscountModal = function(id) {
+            currentDiscountId = id;
+            const product = products.find(p => p.id === id);
+            document.getElementById('discount-modal-product').textContent = product.modelName;
+            document.getElementById('discount-input').value = product.discount || '';
+            document.getElementById('discount-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('discount-input').focus(), 50);
+        };
+
+        window.closeDiscountModal = function() {
+            document.getElementById('discount-modal').classList.add('hidden');
+            currentDiscountId = null;
+        };
+
+        window.applyDiscount = function() {
+            let val = parseFloat(document.getElementById('discount-input').value) || 0;
+            if (val < 0) val = 0;
+            if (val > 100) val = 100;
+
+            const product = products.find(p => p.id === currentDiscountId);
+            if (product) {
+                const floor = product.basePrice * 1.065;
+                const p10AfterDiscount = product.basePrice * 1.10 * (1 - val / 100);
+                if (p10AfterDiscount < floor) {
+                    val = Math.max(0, parseFloat((((product.basePrice * 1.10 - floor) / (product.basePrice * 1.10)) * 100).toFixed(2)));
+                    showToast('Discount capped at ' + val + '% — cannot go below Base+6.5%', 'error');
+                }
+                product.discount = val;
+                save();
+                showToast(val > 0 ? val + '% discount applied to ' + product.modelName : 'Discount removed');
+            }
+            closeDiscountModal();
+        };
+
+        document.getElementById('modal-backdrop').addEventListener('click', closeDiscountModal);
+        document.getElementById('discount-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') applyDiscount();
+            if (e.key === 'Escape') closeDiscountModal();
+        });
+
+        storePriceBtn.addEventListener('click', () => switchMode('store'));
+        customerPriceBtn.addEventListener('click', () => switchMode('customer'));
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const categorySelect = document.getElementById('category');
+            const modelNameInput = document.getElementById('model-name');
+            const basePriceInput = document.getElementById('base-price');
+            const mrpPriceInput = document.getElementById('mrp-price');
+            
+            const category = categorySelect.value;
+            const modelName = modelNameInput.value;
+            const basePrice = basePriceInput.value;
+            const mrpPrice = mrpPriceInput.value;
+            
+            if (!category) {
+                showToast('Please select a category', 'error');
+                categorySelect.focus();
+                return;
+            }
+            if (!modelName.trim()) {
+                showToast('Please enter a model name', 'error');
+                modelNameInput.focus();
+                return;
+            }
+            if (!basePrice || parseFloat(basePrice) <= 0) {
+                showToast('Please enter a valid base price', 'error');
+                basePriceInput.focus();
+                return;
+            }
+            if (mrpPrice === '' || mrpPrice === null || isNaN(parseFloat(mrpPrice)) || parseFloat(mrpPrice) < 0) {
+                showToast('Please enter a valid MRP price', 'error');
+                mrpPriceInput.focus();
+                return;
+            }
+            
+            if (currentEditId) {
+                // Update existing product
+                const product = products.find(p => p.id === currentEditId);
+                if (product) {
+                    product.category = category;
+                    product.modelName = modelName.trim().toUpperCase();
+                    product.basePrice = parseFloat(basePrice);
+                    product.mrp = parseFloat(mrpPrice);
+                    
+                    currentEditId = null;
+
+                    // Reset button
+                    const submitBtn = document.querySelector('button[type="submit"]');
+                    submitBtn.textContent = 'Add Item';
+
+                    // Reset form
+                    modelNameInput.value = '';
+                    basePriceInput.value = '';
+                    mrpPriceInput.value = '';
+                    categorySelect.value = '';
+
+                    // Close the form panel
+                    document.getElementById('add-product-section').classList.add('hidden');
+
+                    save();
+                    showToast('Product updated successfully!');
+                    modelNameInput.focus();
+                    return;
+                }
+            } else {
+                // Add new product
+                const newProduct = {
+                    id: Date.now().toString(),
+                    category: category,
+                    modelName: modelName.trim().toUpperCase(),
+                    basePrice: parseFloat(basePrice),
+                    mrp: parseFloat(mrpPrice),
+                    discount: 0,
+                    addedAt: Date.now()
+                };
+                
+                products.unshift(newProduct);
+                showToast('Product added successfully!');
+                // Close the form after adding
+                document.getElementById('add-product-section').classList.add('hidden');
+            }
+            
+            // Reset form
+            modelNameInput.value = '';
+            basePriceInput.value = '';
+            mrpPriceInput.value = '';
+            categorySelect.value = '';
+            // Reset button
+            const submitBtn = document.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Add Item';
+            
+            save();
+            modelNameInput.focus();
+        });
+
+        // Toggle Add Item form
+        window.toggleAddForm = function() {
+            const section = document.getElementById('add-product-section');
+            const isHidden = section.classList.contains('hidden');
+            section.classList.toggle('hidden');
+            if (isHidden) {
+                document.getElementById('category').focus();
+            }
+        };
+
+        // Search and filter events
+        searchInput.addEventListener('input', render);
+
+
+        // Excel Import
+        document.getElementById('excel-import-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+                    if (!rows.length) { showToast('No data found in file', 'error'); return; }
+
+                    // Detect column names (case-insensitive, trimmed)
+                    const firstRow = rows[0];
+                    const colMap = {};
+                    Object.keys(firstRow).forEach(k => {
+                        const norm = k.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                        if (norm.includes('category') || norm === 'cat') colMap.category = k;
+                        else if (norm.includes('model') || norm.includes('name')) colMap.modelName = k;
+                        else if (norm.includes('base')) colMap.basePrice = k;
+                        else if (norm.includes('mrp')) colMap.mrp = k;
+                    });
+
+                    if (!colMap.category || !colMap.modelName || !colMap.basePrice) {
+                        showToast('Columns not found. Need: Category, Model Name, Base Price', 'error');
+                        return;
+                    }
+
+                    let updated = 0, added = 0, skipped = 0;
+                    rows.forEach(row => {
+                        const category = String(row[colMap.category] || '').trim();
+                        const modelName = String(row[colMap.modelName] || '').trim().toUpperCase();
+                        const rawBase = String(row[colMap.basePrice] || '').replace(/[^0-9.]/g, '');
+                        const rawMrp = colMap.mrp ? String(row[colMap.mrp] || '').replace(/[^0-9.]/g, '') : '0';
+                        const basePrice = parseFloat(rawBase);
+                        const mrp = parseFloat(rawMrp) || 0;
+
+                        if (!category || !modelName || isNaN(basePrice) || basePrice <= 0) { skipped++; return; }
+
+                        const existing = products.find(p => p.modelName === modelName);
+                        if (existing) {
+                            existing.category = category;
+                            existing.basePrice = basePrice;
+                            existing.mrp = mrp;
+                            updated++;
+                        } else {
+                            products.unshift({
+                                id: Date.now().toString() + Math.random().toString(36).slice(2),
+                                category, modelName, basePrice, mrp, discount: 0, addedAt: Date.now()
+                            });
+                            added++;
+                        }
+                    });
+
+                    save();
+                    showToast(`Import done: ${updated} updated, ${added} added${skipped ? ', ' + skipped + ' skipped' : ''}`);
+                } catch(err) {
+                    showToast('Failed to read file: ' + err.message, 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        });
+        // Initialize headers and render
+        updateTableHeaders();
+        render();
+    </script>
+</body>
+</html>
